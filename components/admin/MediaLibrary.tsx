@@ -46,8 +46,8 @@ export default function MediaLibrary({ usage = {}, onPick, canDelete = false }: 
     const errors: string[] = [];
     for (const [i, file] of [...files].entries()) {
       setBusy(`Uploading ${i + 1} of ${files.length}…`);
-      if (file.size > 5 * 1024 * 1024) {
-        errors.push(`${file.name}: images must be under 5 MB.`);
+      if (file.size > 4 * 1024 * 1024) {
+        errors.push(`${file.name}: images must be under 4 MB.`);
         continue;
       }
       const data = new FormData();
@@ -125,7 +125,7 @@ export default function MediaLibrary({ usage = {}, onPick, canDelete = false }: 
           <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden disabled={!!busy}
             onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
         </label>
-        <span className="muted">or drop files here. JPG, PNG, WebP or GIF, up to 5 MB each.</span>
+        <span className="muted">or drop files here. JPG, PNG, WebP or GIF, up to 4 MB each.</span>
       </div>
 
       <div className="a-filters">

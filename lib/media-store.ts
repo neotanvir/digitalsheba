@@ -5,7 +5,7 @@ import path from "node:path";
 
 // Cloudinary when its keys are set; otherwise files are kept in .data/uploads.
 const DIR = path.join(process.cwd(), ".data", "uploads");
-export const MAX_BYTES = 5 * 1024 * 1024;
+export const MAX_BYTES = 4 * 1024 * 1024; // hosts such as Vercel reject larger requests
 const NAME = /^[a-f0-9-]{36}\.(jpg|png|webp|gif)$/;
 const TYPES: Record<string, string> = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
 
@@ -38,7 +38,7 @@ async function cloudinary(action: "upload" | "destroy", params: Record<string, s
 
 /** Returns the value to store on a product, and where the file went. */
 export async function storeImage(file: File): Promise<{ src: string; source: "cloudinary" | "local" }> {
-  if (file.size === 0 || file.size > MAX_BYTES) throw new Error("Images must be under 5 MB.");
+  if (file.size === 0 || file.size > MAX_BYTES) throw new Error("Images must be under 4 MB.");
   const bytes = Buffer.from(await file.arrayBuffer());
   const extension = sniff(bytes);
   if (!extension) throw new Error("Only JPG, PNG, WebP and GIF images are allowed.");
@@ -47,6 +47,7 @@ export async function storeImage(file: File): Promise<{ src: string; source: "cl
     const result = await cloudinary("upload", { folder: "products" }, file);
     return { src: result.public_id!, source: "cloudinary" };
   }
+  if (process.env.VERCEL) throw new Error("Add the Cloudinary keys in the Vercel project settings to upload images.");
   const name = `${randomUUID()}.${extension}`;
   await mkdir(DIR, { recursive: true });
   await writeFile(path.join(DIR, name), bytes);

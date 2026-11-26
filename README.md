@@ -31,6 +31,10 @@ database and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN`.
 With the Cloudinary cloud name, API key and secret in `.env.local`, uploads go to Cloudinary.
 Without them they are saved in `.data/uploads` (back it up; it will not persist on serverless hosting).
 
+## Going live
+
+See [DEPLOY.md](DEPLOY.md).
+
 ## Limits
 
 - No payment gateway or automatic file delivery: payment and delivery happen over WhatsApp.

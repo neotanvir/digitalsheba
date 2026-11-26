@@ -10,6 +10,10 @@ import type { Courier, Media, Order, OrderItem, OrderStatus, Role, User, Pages, 
 let ready: Promise<Client> | undefined;
 
 async function open(): Promise<Client> {
+  // Vercel's disk is read-only and temporary, so a local database cannot work there.
+  if (process.env.VERCEL && !process.env.DATABASE_URL) {
+    throw new Error("Set DATABASE_URL and DATABASE_AUTH_TOKEN (a Turso database) in the Vercel project settings.");
+  }
   const url = process.env.DATABASE_URL || "file:.data/store.db";
   if (url.startsWith("file:.data/")) mkdirSync(".data", { recursive: true });
   const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
@@ -40,7 +44,13 @@ async function open(): Promise<Client> {
   // Columns added after the first release.
   const columns = (await client.execute("PRAGMA table_info(orders)")).rows.map((r) => String(r.name));
   for (const column of ["address", "courier", "tracking"]) {
-    if (!columns.includes(column)) await client.execute(`ALTER TABLE orders ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+    if (columns.includes(column)) continue;
+    try {
+      await client.execute(`ALTER TABLE orders ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
+    } catch (error) {
+      // Another server instance may have added it a moment earlier.
+      if (!String(error).includes("duplicate column")) throw error;
+    }
   }
 
   // Seed once. The settings row marks that, so deleting every product does not bring samples back.

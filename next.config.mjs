@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  experimental: { serverActions: { bodySizeLimit: "6mb" } }, // product image uploads
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } }, // product image uploads
 };
 
 export default nextConfig;
