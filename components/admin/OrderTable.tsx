@@ -1,46 +1,119 @@
-import { changeOrderStatus } from "@/app/actions/admin";
-import { ORDER_STATUSES, type Order } from "@/lib/types";
-import { taka, waLink } from "@/lib/utils";
+"use client";
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Dhaka" });
+import { X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { changeOrderStatus, saveShipping } from "@/app/actions/admin";
+import { formatDate } from "@/lib/analytics";
+import { ORDER_STATUSES, type Courier, type Order } from "@/lib/types";
+import { taka, waLink } from "@/lib/utils";
+import { StatusBadge } from "./ui";
 
 /** Local Bangladeshi numbers need the country code for WhatsApp. */
 const intl = (phone: string) => phone.replace(/\D/g, "").replace(/^0/, "880");
 
-export default function OrderTable({ orders }: { orders: Order[] }) {
-  if (orders.length === 0) return <p className="muted box">No orders yet.</p>;
+function Shipping({ order, couriers }: { order: Order; couriers: Courier[] }) {
+  // Keep a courier that was removed from the list after this order was sent.
+  const names = [...new Set([...couriers.map((c) => c.name), ...(order.courier ? [order.courier] : [])])];
+  const template = couriers.find((c) => c.name === order.courier)?.trackingUrl;
+  const link = template && order.tracking ? template.replace("{code}", encodeURIComponent(order.tracking)) : "";
+  const message = [
+    `Your order #${order.id} was sent by ${order.courier}.`,
+    order.tracking && `Tracking number: ${order.tracking}`,
+    link,
+  ].filter(Boolean).join(" ");
+
   return (
-    <div className="table-scroll box">
-      <table>
-        <thead>
-          <tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th></tr>
-        </thead>
-        <tbody>
-          {orders.map((o) => (
-            <tr key={o.id}>
-              <td><b>#{o.id}</b><br /><span className="muted">{when(o.createdAt)}</span></td>
-              <td>
-                {o.name}<br />
-                <a className="link" href={waLink(intl(o.phone))} target="_blank" rel="noopener noreferrer">{o.phone}</a><br />
-                <span className="muted">{o.email}</span>
-              </td>
-              <td>{o.items.map((i) => <div key={i.slug}>{i.name} × {i.qty}</div>)}</td>
-              <td>{taka(o.total)}</td>
-              <td>
-                <form action={changeOrderStatus} className="inline">
-                  <input type="hidden" name="id" value={o.id} />
-                  {/* The key resets the field when the saved status changes. */}
-                  <select key={o.status} name="status" defaultValue={o.status} aria-label={`Status of order ${o.id}`} className={`status ${o.status}`}>
-                    {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <button className="btn small">Save</button>
-                </form>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <>
+      <h3>Courier</h3>
+      {order.address && <p>{order.address}</p>}
+      <form action={saveShipping} className="a-shipping" key={`${order.id}|${order.courier}|${order.tracking}`}>
+        <input type="hidden" name="id" value={order.id} />
+        <select name="courier" defaultValue={order.courier} aria-label="Courier">
+          <option value="">Not assigned</option>
+          {names.map((name) => <option key={name}>{name}</option>)}
+        </select>
+        <input name="tracking" defaultValue={order.tracking} maxLength={80} placeholder="Tracking number" aria-label="Tracking number" />
+        <button className="btn">Save courier</button>
+      </form>
+      {order.courier && (
+        <p className="a-group">
+          {link && <a className="a-link" href={link} target="_blank" rel="noopener noreferrer">Track parcel</a>}
+          <a className="a-link" href={waLink(intl(order.phone), message)} target="_blank" rel="noopener noreferrer">Tell customer on WhatsApp</a>
+        </p>
+      )}
+    </>
+  );
+}
+
+export default function OrderTable({ orders, couriers }: { orders: Order[]; couriers: Courier[] }) {
+  const [openId, setOpenId] = useState<number | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  // Looked up by id so the popup shows the saved status after an update.
+  const order = orders.find((o) => o.id === openId);
+
+  useEffect(() => {
+    if (order && !dialog.current?.open) dialog.current?.showModal();
+  }, [order]);
+
+  if (orders.length === 0) return <p className="a-card a-empty">No orders found.</p>;
+
+  return (
+    <>
+      <div className="a-card a-table">
+        <table>
+          <thead>
+            <tr><th>Order</th><th>Customer</th><th className="wide">Date</th><th className="num">Total</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {orders.map((o) => (
+              <tr key={o.id}>
+                <td><button className="a-link" onClick={() => setOpenId(o.id)}>#{o.id}</button></td>
+                <td>{o.name}<small>{o.phone}</small></td>
+                <td className="wide">{formatDate(o.createdAt, true)}</td>
+                <td className="num">{taka(o.total)}</td>
+                <td><StatusBadge status={o.status} />{o.courier && <small>{o.courier}</small>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <dialog ref={dialog} className="a-modal" onClose={() => setOpenId(null)}>
+        {order && (
+          <>
+            <div className="a-widget-head">
+              <h2>Order #{order.id}</h2>
+              <button className="a-icon" onClick={() => dialog.current?.close()} aria-label="Close"><X size={18} /></button>
+            </div>
+            <div className="a-widget-body">
+              <p><StatusBadge status={order.status} /> <span className="muted">{formatDate(order.createdAt, true)}</span></p>
+              <h3>Customer</h3>
+              <p>
+                {order.name}<br />
+                <a className="a-link" href={waLink(intl(order.phone))} target="_blank" rel="noopener noreferrer">{order.phone} (WhatsApp)</a><br />
+                {order.email}
+              </p>
+              <h3>Items</h3>
+              <ul className="a-list">
+                {order.items.map((i) => (
+                  <li key={i.slug}><span>{i.name} × {i.qty}</span><b>{taka(i.price * i.qty)}</b></li>
+                ))}
+                <li><b>Total</b><b>{taka(order.total)}</b></li>
+              </ul>
+              {/* Digital-only orders have no address and need no courier. */}
+              {(order.address || order.courier) && <Shipping order={order} couriers={couriers} />}
+              <h3>Status</h3>
+              <form action={changeOrderStatus} className="a-group">
+                <input type="hidden" name="id" value={order.id} />
+                <select key={order.status} name="status" defaultValue={order.status} aria-label="Order status">
+                  {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
+                </select>
+                <button className="btn">Update status</button>
+              </form>
+            </div>
+          </>
+        )}
+      </dialog>
+    </>
   );
 }

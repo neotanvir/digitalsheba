@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import Brand from "@/components/Brand";
 import Header from "@/components/Header";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { getSettings } from "@/lib/db";
@@ -11,7 +12,7 @@ export default async function StoreLayout({ children }: { children: ReactNode })
       <Header />
       <main>{children}</main>
       <footer className="footer">
-        <p className="logo">{site.name}</p>
+        <p className="logo"><Brand settings={site} /></p>
         <nav>
           <Link href="/faqs">FAQs</Link>
           <Link href="/privacy-policy">Privacy Policy</Link>

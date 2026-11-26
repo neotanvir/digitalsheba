@@ -20,9 +20,11 @@ export type Product = {
   price: number;
   oldPrice: number;
   image?: string; // Cloudinary public ID, full URL or /public path
+  gallery?: string[]; // extra pictures on the landing page
   color: string; // accent used by the generated artwork
   special?: boolean; // appears in the "Today Special" box
   hidden?: boolean; // kept in the dashboard but not shown on the store
+  physical?: boolean; // shipped by courier, so checkout asks for an address
   landing?: Landing; // omit to use the automatic landing page
 };
 
@@ -35,6 +37,7 @@ export type Settings = {
   description: string;
   whatsapp: string; // international format, digits only
   phone: string;
+  logo?: string; // replaces the name in the store header
   heroTitle: string;
   heroHighlight: string;
   categories: Category[];
@@ -57,7 +60,13 @@ export type Order = {
   items: OrderItem[];
   total: number;
   status: OrderStatus;
+  address: string; // empty for digital-only orders
+  courier: string; // courier name at the time of shipping
+  tracking: string;
 };
+
+/** trackingUrl may contain {code}, replaced by the tracking number. */
+export type Courier = { id: string; name: string; trackingUrl: string };
 
 export const discount = (p: Product) => (p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 
@@ -85,3 +94,15 @@ export function getLanding(p: Product): Landing {
     }
   );
 }
+
+export type Media = { id: number; src: string; source: "cloudinary" | "local" | "link"; name: string; alt: string; bytes: number; createdAt: string };
+
+export const ROLES = ["SUPER_ADMIN", "ADMIN", "MANAGER"] as const;
+export type Role = (typeof ROLES)[number];
+export const ROLE_LABELS: Record<Role, string> = { SUPER_ADMIN: "Super Admin", ADMIN: "Admin", MANAGER: "Manager" };
+const RANK: Record<Role, number> = { SUPER_ADMIN: 3, ADMIN: 2, MANAGER: 1 };
+export type SessionUser = { id: number; name: string; email: string; role: Role };
+export type User = SessionUser & { password: string; active: boolean; version: number; createdAt: string };
+export const hasRole = (user: { role: Role }, minimum: Role) => RANK[user.role] >= RANK[minimum];
+/** Only a Super Admin may create or change another Super Admin. */
+export const canManage = (actor: { role: Role }, target: Role) => hasRole(actor, "ADMIN") && (target !== "SUPER_ADMIN" || actor.role === "SUPER_ADMIN");

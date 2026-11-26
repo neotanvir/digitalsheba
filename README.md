@@ -8,9 +8,15 @@ Next.js + React storefront with a landing page and checkout for each product, an
 
 ## Dashboard (`/admin`)
 
-- **Overview and Orders:** every checkout is saved, then opened in WhatsApp. Mark orders paid, delivered or cancelled.
+- **Dashboard:** revenue, orders and customers for any date range, with a chart and recent activity.
+- **Orders and Customers:** every checkout is saved, then opened in WhatsApp. Search orders and mark them paid, delivered or cancelled.
+- **Categories and Reports:** manage categories; see sales by product and orders by status.
+- **Courier:** manage courier companies. Products marked "Needs delivery by courier" ask for an address at checkout; add the courier and tracking number from the order popup.
+- **Courier:** manage courier companies. Products marked "Needs delivery by courier" ask for an address at checkout; add the courier and tracking number from the order popup.
 - **Products:** add, edit, hide or delete products, including each landing page.
-- **Settings:** store name, WhatsApp number, home headline, categories, services and footer pages.
+- **Media:** upload (or link) images, edit names and alt text, and pick them for products and the logo.
+- **Users and Profile:** add team members as Super Admin, Admin or Manager. Managers cannot delete, or open Users and Settings.
+- **Settings:** logo, store name, WhatsApp number, home headline, services and footer pages.
 
 ## Data
 
@@ -22,12 +28,12 @@ database and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN`.
 
 ## Images
 
-A product image can be a Cloudinary public ID, a full URL, or a file in `public/`. Add the
-Cloudinary cloud name, API key and secret to `.env.local` to upload from the dashboard.
+With the Cloudinary cloud name, API key and secret in `.env.local`, uploads go to Cloudinary.
+Without them they are saved in `.data/uploads` (back it up; it will not persist on serverless hosting).
 
 ## Limits
 
 - No payment gateway or automatic file delivery: payment and delivery happen over WhatsApp.
-- One admin password; no separate user accounts.
+- The owner password lives in `.env.local`; team members are managed in the dashboard. No customer accounts.
 - Order and login rate limits are kept in memory, per server instance.
 - Replace the sample products and policy text before going live.

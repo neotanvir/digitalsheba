@@ -3,12 +3,13 @@
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { removeProduct, saveProduct } from "@/app/actions/admin";
 import { getLanding, type Product } from "@/lib/types";
+import ImageField from "./ImageField";
 
-type Props = { product?: Product; categories: string[]; uploads: boolean };
+type Props = { product?: Product; categories: string[]; canDelete: boolean };
 
 const blank: Product = { slug: "", name: "", categories: [], price: 0, oldPrice: 0, color: "#e62f24" };
 
-export default function ProductForm({ product, categories, uploads }: Props) {
+export default function ProductForm({ product, categories, canDelete }: Props) {
   const [state, action, pending] = useActionState(saveProduct, {});
   const [custom, setCustom] = useState(!!product?.landing);
   const p = product ?? blank;
@@ -52,15 +53,12 @@ export default function ProductForm({ product, categories, uploads }: Props) {
               <label key={c}><input type="checkbox" name="categories" value={c} defaultChecked={p.categories.includes(c)} />{c}</label>
             ))}
           </div>
-          <label>Image <small>(Cloudinary public ID or image URL; empty shows generated artwork)</small><input name="image" defaultValue={p.image ?? ""} /></label>
-          {uploads ? (
-            <label>Or upload an image <small>(max 5 MB, replaces the field above)</small><input name="file" type="file" accept="image/*" /></label>
-          ) : (
-            <p className="muted">To upload from here, add the Cloudinary cloud name, API key and secret to .env.local.</p>
-          )}
+          <ImageField name="image" label="Main image (empty shows generated artwork)" initial={p.image} />
+          <ImageField name="gallery" label="More pictures for the landing page (up to 8)" initial={p.gallery} multiple />
           <div className="checks">
             <label><input type="checkbox" name="special" defaultChecked={p.special} />Show in Today Special</label>
             <label><input type="checkbox" name="hidden" defaultChecked={p.hidden} />Hide from store</label>
+            <label><input type="checkbox" name="physical" defaultChecked={p.physical} />Needs delivery by courier</label>
           </div>
         </fieldset>
 
@@ -92,7 +90,7 @@ export default function ProductForm({ product, categories, uploads }: Props) {
         <button className="btn" disabled={pending}>{pending ? "Saving…" : "Save product"}</button>
       </form>
 
-      {product && (
+      {product && canDelete && (
         <form
           action={removeProduct}
           onSubmit={(e) => { if (!confirm(`Delete "${product.name}"? This cannot be undone.`)) e.preventDefault(); }}

@@ -33,6 +33,8 @@ export default function CheckoutForm({ lines, onPlaced }: { lines: Line[]; onPla
   const [placed, setPlaced] = useState<Placed | null>(null);
   const total = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
 
+  const needsAddress = lines.some((l) => l.product.physical);
+
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = new FormData(e.currentTarget);
@@ -43,6 +45,7 @@ export default function CheckoutForm({ lines, onPlaced }: { lines: Line[]; onPla
         name: String(data.get("name")),
         email: String(data.get("email")),
         phone: String(data.get("phone")),
+        address: String(data.get("address") ?? ""),
         items: lines.map((l) => ({ slug: l.product.slug, qty: l.qty })),
       });
       if (!result.ok) {
@@ -72,6 +75,9 @@ export default function CheckoutForm({ lines, onPlaced }: { lines: Line[]; onPla
           <label>আপনার নাম *<input name="name" required maxLength={100} autoComplete="name" /></label>
           <label>ই-মেইল *<input name="email" type="email" required maxLength={150} autoComplete="email" /></label>
           <label>ফোন নম্বর *<input name="phone" type="tel" required autoComplete="tel" pattern="[0-9+ \-]{11,17}" /></label>
+          {needsAddress && (
+            <label>ডেলিভারি ঠিকানা *<textarea name="address" required minLength={10} maxLength={300} rows={3} autoComplete="street-address" /></label>
+          )}
         </div>
         <div className="panel">
           <h2>Your order</h2>

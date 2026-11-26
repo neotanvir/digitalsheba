@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Brand from "@/components/Brand";
 import Cover from "@/components/Cover";
 import WhatsAppButton from "@/components/WhatsAppButton";
 import { getProduct, getSettings } from "@/lib/db";
 import { getLanding } from "@/lib/types";
-import { taka } from "@/lib/utils";
+import { imageUrl, taka } from "@/lib/utils";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -26,7 +27,7 @@ export default async function LandingPage({ params }: Props) {
       <section className="lp-hero">
         <div className="lp-media"><Cover product={product} brand={site.name} width={900} /></div>
         <div className="lp-copy">
-          <p className="lp-brand"><Link href="/">{site.name}</Link><span>{l.tag}</span></p>
+          <p className="lp-brand"><Link href="/"><Brand settings={site} /></Link><span>{l.tag}</span></p>
           <p className="lp-kicker">{l.kicker}</p>
           <h1>{l.headline} <span>{l.headlineHighlight}</span></h1>
           <p className="lp-lead">{l.lead}<b>{l.leadBold}</b></p>
@@ -40,6 +41,16 @@ export default async function LandingPage({ params }: Props) {
           <p className="lp-facts">{l.facts.join(" • ")}</p>
         </div>
       </section>
+
+      {!!product.gallery?.length && (
+        <section className="lp-gallery" aria-label="More pictures">
+          {product.gallery.map((src, i) => {
+            const url = imageUrl(src, 700);
+            // eslint-disable-next-line @next/next/no-img-element
+            return url ? <img key={src} src={url} alt={`${product.name} ${i + 1}`} loading="lazy" /> : null;
+          })}
+        </section>
+      )}
 
       <section className="lp-why">
         <p className="lp-kicker">{l.why.eyebrow}</p>

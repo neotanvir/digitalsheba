@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { taka } from "@/lib/utils";
+import Brand from "./Brand";
 import { cartLines, useStore } from "./Store";
 
 const links = [
@@ -26,7 +27,7 @@ export default function Header() {
     <>
       <header className="header">
         <button className="menu-btn" onClick={() => setMenuOpen(true)} aria-label="Open menu">☰</button>
-        <Link href="/" className="logo">{settings.name}</Link>
+        <Link href="/" className="logo"><Brand settings={settings} /></Link>
         <button className="cart-btn" onClick={() => setCartOpen(true)} aria-label={`Open cart, ${count} items`}>
           🛒<span>{count}</span>
         </button>

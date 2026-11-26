@@ -3,6 +3,7 @@
 import { startTransition, useActionState, type FormEvent } from "react";
 import { saveSettings } from "@/app/actions/admin";
 import type { Pages, Settings } from "@/lib/types";
+import ImageField from "./ImageField";
 
 export default function SettingsForm({ settings: s, pages }: { settings: Settings; pages: Pages }) {
   const [state, action, pending] = useActionState(saveSettings, {});
@@ -23,17 +24,14 @@ export default function SettingsForm({ settings: s, pages }: { settings: Setting
       <fieldset className="box">
         <legend>Store</legend>
         <div className="cols">{input("name", "Store name")}{input("domain", "Domain")}</div>
+        <ImageField name="logo" label="Logo (empty shows the store name)" initial={s.logo} />
         {input("description", "Description (shown to search engines)")}
         <div className="cols">{input("whatsapp", "WhatsApp number (receives orders)")}{input("phone", "Public phone (empty hides it)")}</div>
         <div className="cols">{input("heroTitle", "Home headline")}{input("heroHighlight", "Headline (coloured part)")}</div>
       </fieldset>
 
       <fieldset className="box">
-        <legend>Categories and services</legend>
-        <label>
-          Categories <small>(one per line: icon | name)</small>
-          <textarea name="categories" rows={7} defaultValue={s.categories.map((c) => `${c.icon} | ${c.name}`).join("\n")} />
-        </label>
+        <legend>Services</legend>
         <label>
           Services <small>(one per line: icon | title | description | popular)</small>
           <textarea name="services" rows={9} defaultValue={s.services.map((x) => [x.icon, x.title, x.text, x.popular ? "popular" : ""].join(" | ")).join("\n")} />

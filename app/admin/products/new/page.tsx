@@ -1,6 +1,5 @@
 import ProductForm from "@/components/admin/ProductForm";
 import { requireAdmin } from "@/lib/auth";
-import { uploadsEnabled } from "@/lib/cloudinary";
 import { getSettings } from "@/lib/db";
 
 export default async function NewProduct() {
@@ -9,7 +8,7 @@ export default async function NewProduct() {
   return (
     <>
       <h1>Add product</h1>
-      <ProductForm categories={categories.map((c) => c.name)} uploads={uploadsEnabled()} />
+      <ProductForm categories={categories.map((c) => c.name)} canDelete={false} />
     </>
   );
 }
