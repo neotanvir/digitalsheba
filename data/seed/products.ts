@@ -1,0 +1,67 @@
+// Sample catalogue, copied into the database on first run. Edit products in /admin afterwards.
+import type { Product } from "../../lib/types";
+
+export const products: Product[] = [
+  {
+    slug: "excel-guide",
+    name: "Excel Mastery Guide",
+    categories: ["Ebooks", "Best Selling"],
+    price: 99,
+    oldPrice: 399,
+    color: "#e62f24",
+    special: true,
+    landing: {
+      tag: "ORIGINAL",
+      kicker: "এই PDF থেকে কী শিখবেন?",
+      headline: "ঘণ্টার কাজ মিনিটে",
+      headlineHighlight: "শেষ করবেন কীভাবে?",
+      lead: "হিসাব, রিপোর্ট আর ডেটা সাজানোর দরকারি কৌশল ধাপে ধাপে—",
+      leadBold: "শিখুন সহজ বাংলায়।",
+      learn: [
+        "কোন ফর্মুলাগুলো প্রতিদিনের কাজে সবচেয়ে বেশি লাগে?",
+        "VLOOKUP ও XLOOKUP কখন কোনটা ব্যবহার করবেন?",
+        "Pivot Table দিয়ে রিপোর্ট বানাবেন কীভাবে?",
+        "অগোছালো ডেটা দ্রুত পরিষ্কার করবেন কীভাবে?",
+        "চার্ট দিয়ে তথ্য সহজে বোঝাবেন কীভাবে?",
+        "কীবোর্ড শর্টকাটে সময় বাঁচাবেন কীভাবে?",
+      ],
+      badge: "বর্তমান অফার",
+      cta: "PDF সংগ্রহ করুন",
+      facts: ["১২০ পৃষ্ঠা", "সহজ বাংলা", "Instant PDF"],
+      why: {
+        eyebrow: "কেন কিনবেন?",
+        title: "কাজ একই—",
+        titleHighlight: "সময় কেন বেশি লাগছে?",
+        cards: [
+          "একই হিসাব বারবার হাতে করা বন্ধ করুন",
+          "রিপোর্ট তৈরি করুন গুছিয়ে ও দ্রুত",
+          "ফর্মুলার ভুল নিজেই খুঁজে বের করুন",
+          "অফিস ও ব্যবসার কাজে আত্মবিশ্বাস বাড়ান",
+        ],
+      },
+      audience: {
+        eyebrow: "কারা কিনবেন?",
+        title: "এই ৪টির একটিও মিললে— PDFটি আপনার জন্য",
+        items: [
+          "অফিসে নিয়মিত Excel ব্যবহার করেন",
+          "ব্যবসার হিসাব নিজে রাখেন",
+          "চাকরির প্রস্তুতি নিচ্ছেন",
+          "ফ্রিল্যান্সিংয়ে ডেটার কাজ করতে চান",
+        ],
+        cta: "এখনই গাইডটি সংগ্রহ করুন",
+        note: "অর্ডার নিশ্চিত হলে PDF পাঠিয়ে দেওয়া হবে।",
+      },
+    },
+  },
+  { slug: "resume-templates", name: "Resume Template Pack", categories: ["Templates", "Best Selling"], price: 149, oldPrice: 590, color: "#2563eb", special: true },
+  { slug: "spoken-english", name: "Spoken English Course", categories: ["Courses"], price: 299, oldPrice: 990, color: "#7c3aed", special: true },
+  { slug: "social-media-kit", name: "Social Media Design Kit", categories: ["Templates"], price: 199, oldPrice: 690, color: "#db2777", special: true },
+  { slug: "shop-ledger", name: "Shop Ledger Spreadsheet", categories: ["Documents", "Softwares"], price: 125, oldPrice: 499, color: "#059669", special: true },
+  { slug: "parenting-ebook", name: "Parenting Handbook", categories: ["Ebooks"], price: 100, oldPrice: 590, color: "#d97706" },
+  { slug: "invoice-maker", name: "Invoice Maker Tool", categories: ["Softwares"], price: 249, oldPrice: 790, color: "#0f766e" },
+  { slug: "freelancing-course", name: "Freelancing Starter Course", categories: ["Courses", "Best Selling"], price: 399, oldPrice: 1990, color: "#4338ca" },
+  { slug: "business-letters", name: "Business Letter Collection", categories: ["Documents"], price: 99, oldPrice: 390, color: "#475569" },
+  { slug: "wedding-card-templates", name: "Wedding Card Templates", categories: ["Templates"], price: 179, oldPrice: 599, color: "#be123c" },
+  { slug: "recipe-ebook", name: "Home Recipe Ebook", categories: ["Ebooks"], price: 89, oldPrice: 299, color: "#ea580c" },
+  { slug: "study-planner", name: "Printable Study Planner", categories: ["Documents"], price: 79, oldPrice: 250, color: "#0284c7" },
+];

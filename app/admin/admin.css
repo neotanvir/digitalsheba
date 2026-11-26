@@ -1,0 +1,43 @@
+.admin { min-height: 100vh; background: #f4f5f7; font-size: 14px; }
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 12px 16px; background: #111214; color: #fff; }
+.admin-nav b { color: var(--brand); font-size: 17px; margin-right: 8px; }
+.admin-nav form { margin-left: auto; }
+.admin-nav button { color: #bbb; }
+.admin-main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 60px; }
+.admin h1 { font-size: 24px; margin-bottom: 14px; }
+.admin h2 { font-size: 18px; }
+.admin h3 { margin: 16px 0 8px; font-size: 15px; }
+.admin .box { min-width: 0; margin-bottom: 16px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 10px; }
+.admin .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 8px 0 12px; }
+.admin .link { color: #1d4ed8; text-decoration: underline; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.admin .stats .box { margin: 0; }
+.stats b { display: block; font-size: 26px; }
+.table-scroll { overflow-x: auto; }
+.admin table { width: 100%; border-collapse: collapse; }
+.admin th, .admin td { padding: 10px 8px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; text-transform: capitalize; }
+.tabs a { padding: 5px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; }
+.tabs a[aria-current="true"] { background: #111214; color: #fff; }
+.inline { display: flex; gap: 6px; }
+.admin .btn.small { padding: 5px 10px; font-size: 12px; }
+.admin button:disabled, .checkout button:disabled { opacity: .6; cursor: wait; }
+.admin fieldset legend { float: left; width: 100%; margin-bottom: 12px; font-size: 16px; font-weight: 700; }
+.admin fieldset legend + * { clear: both; }
+.admin label { display: block; margin-bottom: 12px; font-weight: 600; }
+.admin label small { font-weight: 400; color: var(--muted); }
+.admin input:not([type="checkbox"]), .admin textarea, .admin select { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; font: inherit; font-weight: 400; background: #fff; border: 1px solid #ccc; border-radius: 6px; }
+.admin input[type="color"] { height: 40px; padding: 3px; }
+.admin input:disabled { background: #eee; }
+.admin .inline select { width: auto; margin: 0; text-transform: capitalize; }
+.status.new { border-color: #f59e0b; }
+.status.paid { border-color: #2563eb; }
+.status.delivered { border-color: #16a34a; }
+.status.cancelled { color: var(--muted); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0 12px; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 12px; }
+.checks label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 400; }
+.admin .danger { margin-top: 28px; color: #b42318; text-decoration: underline; }
+.success { margin-bottom: 8px; color: #087f5b; font-weight: 600; }
+.admin .error { margin-bottom: 8px; }
+.admin .login { max-width: 360px; margin: 12vh auto; padding: 24px; }
