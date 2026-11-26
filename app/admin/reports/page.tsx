@@ -27,7 +27,7 @@ export default async function Reports({ searchParams }: Props) {
           <Widget title="Sales by product (paid and delivered)">
             {sales.length === 0 && <p className="muted">No paid sales in this period.</p>}
             <ul className="a-list">
-              {sales.map((p) => <li key={p.slug}><span>{p.name}<small>{p.qty} sold</small></span><b>{taka(p.revenue)}</b></li>)}
+              {sales.map((p) => <li key={p.key}><span>{p.name}<small>{p.qty} sold</small></span><b>{taka(p.revenue)}</b></li>)}
             </ul>
           </Widget>
         </div>

@@ -1,7 +1,7 @@
 // Sample catalogue, copied into the database on first run. Edit products in /admin afterwards.
-import type { Product } from "../../lib/types";
+import type { NewProduct } from "../../lib/types";
 
-export const products: Product[] = [
+export const products: NewProduct[] = [
   {
     slug: "excel-guide",
     name: "Excel Mastery Guide",

@@ -2,13 +2,15 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import Brand from "@/components/Brand";
 import Header from "@/components/Header";
+import { StoreProvider } from "@/components/Store";
 import WhatsAppButton from "@/components/WhatsAppButton";
-import { getSettings } from "@/lib/db";
+import { getProducts, getSettings } from "@/lib/db";
+import { toCard } from "@/lib/types";
 
 export default async function StoreLayout({ children }: { children: ReactNode }) {
-  const site = await getSettings();
+  const [site, products] = await Promise.all([getSettings(), getProducts()]);
   return (
-    <>
+    <StoreProvider products={products.map(toCard)} settings={site}>
       <Header />
       <main>{children}</main>
       <footer className="footer">
@@ -21,6 +23,6 @@ export default async function StoreLayout({ children }: { children: ReactNode })
         <p className="copy">© Copyright by {site.domain}</p>
       </footer>
       <WhatsAppButton />
-    </>
+    </StoreProvider>
   );
 }

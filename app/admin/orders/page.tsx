@@ -2,7 +2,7 @@ import OrderTable from "@/components/admin/OrderTable";
 import { PageHeader, Pagination, paginate } from "@/components/admin/ui";
 import { phoneKey } from "@/lib/analytics";
 import { requireAdmin } from "@/lib/auth";
-import { allOrders, getCouriers } from "@/lib/db";
+import { allOrders, getCouriers, orderEvents } from "@/lib/db";
 import { ORDER_STATUSES } from "@/lib/types";
 
 type Props = { searchParams: Promise<{ q?: string; status?: string; page?: string }> };
@@ -36,7 +36,7 @@ export default async function Orders({ searchParams }: Props) {
         </select>
         <button className="btn">Filter</button>
       </form>
-      <OrderTable orders={view.rows} couriers={await getCouriers()} />
+      <OrderTable orders={view.rows} couriers={await getCouriers()} events={await orderEvents(view.rows.map((o) => o.id))} />
       <Pagination {...view} path="/admin/orders" query={query} />
     </>
   );

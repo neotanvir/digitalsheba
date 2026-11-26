@@ -1,6 +1,7 @@
 "use server";
 
 import { createOrder, getProducts, getSettings } from "@/lib/db";
+import { priceOrder } from "@/lib/order-pricing";
 import { allow } from "@/lib/rate-limit";
 import { taka } from "@/lib/utils";
 
@@ -15,15 +16,7 @@ export async function placeOrder(input: Input): Promise<Result> {
     return { ok: false, error: "Please check your name, email and phone number." };
   }
 
-  // Names and prices come from the database, never from the browser.
-  const products = await getProducts();
-  let needsAddress = false;
-  const items = (Array.isArray(input.items) ? input.items.slice(0, 30) : []).flatMap(({ slug, qty }) => {
-    const product = products.find((p) => p.slug === slug);
-    const count = Math.min(20, Math.max(0, Math.floor(Number(qty)) || 0));
-    if (product?.physical && count) needsAddress = true;
-    return product && count ? [{ slug, name: product.name, price: product.price, qty: count }] : [];
-  });
+  const { items, total, needsAddress } = priceOrder(await getProducts(), input.items);
   if (items.length === 0) return { ok: false, error: "These products are no longer available." };
 
   const address = needsAddress ? String(input.address ?? "").trim().slice(0, 300) : "";
@@ -33,7 +26,6 @@ export async function placeOrder(input: Input): Promise<Result> {
     return { ok: false, error: "Too many orders from this connection. Please try again later or message us." };
   }
 
-  const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
   const id = await createOrder({ name, email, phone, address, items, total });
   const settings = await getSettings();
   const message = [

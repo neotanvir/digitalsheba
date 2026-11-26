@@ -2,12 +2,12 @@
 
 import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { removeProduct, saveProduct } from "@/app/actions/admin";
-import { getLanding, type Product } from "@/lib/types";
+import { getLanding, type NewProduct, type Product } from "@/lib/types";
 import ImageField from "./ImageField";
 
 type Props = { product?: Product; categories: string[]; canDelete: boolean };
 
-const blank: Product = { slug: "", name: "", categories: [], price: 0, oldPrice: 0, color: "#e62f24" };
+const blank: NewProduct = { slug: "", name: "", categories: [], price: 0, oldPrice: 0, color: "#e62f24" };
 
 export default function ProductForm({ product, categories, canDelete }: Props) {
   const [state, action, pending] = useActionState(saveProduct, {});

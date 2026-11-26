@@ -1,9 +1,9 @@
 import type { CSSProperties } from "react";
-import type { Product } from "@/lib/types";
+import type { ProductCard } from "@/lib/types";
 import { imageUrl } from "@/lib/utils";
 
 /** Product picture, with generated artwork until an image is added. */
-export default function Cover({ product, brand, width = 600 }: { product: Product; brand: string; width?: number }) {
+export default function Cover({ product, brand, width = 600 }: { product: Pick<ProductCard, "name" | "image" | "color" | "categories">; brand: string; width?: number }) {
   const url = product.image ? imageUrl(product.image, width) : null;
   // eslint-disable-next-line @next/next/no-img-element
   if (url) return <img className="cover" src={url} alt={product.name} loading="lazy" />;

@@ -82,7 +82,7 @@ export default async function Dashboard({ searchParams }: Props) {
           <Widget title="Top products" href="/admin/reports">
             {top.length === 0 && <p className="muted">No paid sales yet.</p>}
             <ul className="a-list">
-              {top.map((p) => <li key={p.slug}><span>{p.name}<small>{p.qty} sold</small></span><b>{taka(p.revenue)}</b></li>)}
+              {top.map((p) => <li key={p.key}><span>{p.name}<small>{p.qty} sold</small></span><b>{taka(p.revenue)}</b></li>)}
             </ul>
           </Widget>
           <Widget title="Recent customers" href="/admin/customers">

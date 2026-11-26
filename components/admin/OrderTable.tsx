@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { changeOrderStatus, saveShipping } from "@/app/actions/admin";
 import { formatDate } from "@/lib/analytics";
-import { ORDER_STATUSES, type Courier, type Order } from "@/lib/types";
+import { ORDER_STATUSES, type Courier, type Order, type OrderEvent } from "@/lib/types";
 import { taka, waLink } from "@/lib/utils";
 import { StatusBadge } from "./ui";
 
@@ -45,7 +45,7 @@ function Shipping({ order, couriers }: { order: Order; couriers: Courier[] }) {
   );
 }
 
-export default function OrderTable({ orders, couriers }: { orders: Order[]; couriers: Courier[] }) {
+export default function OrderTable({ orders, couriers, events }: { orders: Order[]; couriers: Courier[]; events: OrderEvent[] }) {
   const [openId, setOpenId] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   // Looked up by id so the popup shows the saved status after an update.
@@ -110,6 +110,15 @@ export default function OrderTable({ orders, couriers }: { orders: Order[]; cour
                 </select>
                 <button className="btn">Update status</button>
               </form>
+              <h3>History</h3>
+              <ul className="a-list">
+                {events.filter((e) => e.orderId === order.id).map((e, i) => (
+                  <li key={i}>
+                    <span>{e.from} → {e.to}<small>{e.actorName} · {formatDate(e.createdAt, true)}</small></span>
+                  </li>
+                ))}
+                {!events.some((e) => e.orderId === order.id) && <li><span className="muted">No status changes yet.</span></li>}
+              </ul>
             </div>
           </>
         )}

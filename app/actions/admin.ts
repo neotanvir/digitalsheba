@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, signIn, signOut } from "@/lib/auth";
 import * as db from "@/lib/db";
 import { allow } from "@/lib/rate-limit";
-import { ORDER_STATUSES, type Landing, type OrderStatus, type Product } from "@/lib/types";
+import { ORDER_STATUSES, type Landing, type OrderStatus, type NewProduct } from "@/lib/types";
 
 export type FormState = { error?: string; saved?: boolean };
 
@@ -25,11 +25,11 @@ export async function logout() {
 }
 
 export async function changeOrderStatus(data: FormData) {
-  await requireAdmin();
+  const user = await requireAdmin();
   const id = Number(data.get("id"));
   const status = String(data.get("status")) as OrderStatus;
   if (!Number.isInteger(id) || !ORDER_STATUSES.includes(status)) return;
-  await db.setOrderStatus(id, status);
+  await db.setOrderStatus(id, status, { id: user.id, name: user.name });
   revalidatePath("/admin", "layout");
 }
 
@@ -78,7 +78,7 @@ export async function saveProduct(_: FormState, data: FormData): Promise<FormSta
   if (original && !exists) return { error: "This product no longer exists." };
 
   const color = text(data, "color");
-  const product: Product = {
+  const product: NewProduct = {
     slug,
     name,
     price,

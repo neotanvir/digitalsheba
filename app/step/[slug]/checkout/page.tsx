@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CheckoutForm from "@/components/CheckoutForm";
-import { getProduct } from "@/lib/db";
+import { getProduct, getSettings } from "@/lib/db";
+import { toCard } from "@/lib/types";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -12,7 +13,7 @@ export default async function Page({ params }: Props) {
   if (!product) notFound();
   return (
     <main>
-      <CheckoutForm lines={[{ product, qty: 1 }]} />
+      <CheckoutForm lines={[{ product: toCard(product), qty: 1 }]} whatsapp={(await getSettings()).whatsapp} />
     </main>
   );
 }

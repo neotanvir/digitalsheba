@@ -14,6 +14,7 @@ export type Landing = {
 };
 
 export type Product = {
+  id: string; // permanent; the link name (slug) can be reused after a delete, this cannot
   slug: string;
   name: string;
   categories: string[];
@@ -27,6 +28,14 @@ export type Product = {
   physical?: boolean; // shipped by courier, so checkout asks for an address
   landing?: Landing; // omit to use the automatic landing page
 };
+
+export type NewProduct = Omit<Product, "id">;
+
+/** The only product fields sent to the browser. Never add file locations or other private data. */
+export type ProductCard = Pick<Product, "slug" | "name" | "categories" | "price" | "oldPrice" | "image" | "color" | "physical">;
+export const toCard = ({ slug, name, categories, price, oldPrice, image, color, physical }: Product): ProductCard => ({
+  slug, name, categories, price, oldPrice, image, color, physical,
+});
 
 export type Category = { name: string; icon: string };
 export type Service = { icon: string; title: string; text: string; popular?: boolean };
@@ -49,7 +58,7 @@ export type Pages = Record<string, { title: string; body: string[] }>;
 export const ORDER_STATUSES = ["new", "paid", "delivered", "cancelled"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
-export type OrderItem = { slug: string; name: string; price: number; qty: number };
+export type OrderItem = { productId?: string; slug: string; name: string; price: number; qty: number };
 
 export type Order = {
   id: number;
@@ -65,12 +74,14 @@ export type Order = {
   tracking: string;
 };
 
+export type OrderEvent = { orderId: number; createdAt: string; actorName: string; from: OrderStatus; to: OrderStatus };
+
 /** trackingUrl may contain {code}, replaced by the tracking number. */
 export type Courier = { id: string; name: string; trackingUrl: string };
 
-export const discount = (p: Product) => (p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+export const discount = (p: Pick<Product, "price" | "oldPrice">) => (p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
 
-export function getLanding(p: Product): Landing {
+export function getLanding(p: Pick<Product, "landing" | "name" | "categories">): Landing {
   return (
     p.landing ?? {
       tag: "ORIGINAL",

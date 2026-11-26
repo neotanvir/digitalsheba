@@ -94,13 +94,14 @@ export function productSales(orders: Order[]) {
   const sales = new Map<string, { name: string; qty: number; revenue: number }>();
   for (const o of orders.filter(isPaid)) {
     for (const item of o.items) {
-      const row = sales.get(item.slug) ?? { name: item.name, qty: 0, revenue: 0 };
+      const key = item.productId ?? item.slug;
+      const row = sales.get(key) ?? { name: item.name, qty: 0, revenue: 0 };
       row.qty += item.qty;
       row.revenue += item.qty * item.price;
-      sales.set(item.slug, row);
+      sales.set(key, row);
     }
   }
-  return [...sales.entries()].map(([slug, row]) => ({ slug, ...row })).sort((a, b) => b.revenue - a.revenue);
+  return [...sales.entries()].map(([key, row]) => ({ key, ...row })).sort((a, b) => b.revenue - a.revenue);
 }
 
 /** Orders must be newest first, so the first one seen carries the latest details. */

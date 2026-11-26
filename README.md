@@ -31,6 +31,14 @@ database and set `DATABASE_URL` and `DATABASE_AUTH_TOKEN`.
 With the Cloudinary cloud name, API key and secret in `.env.local`, uploads go to Cloudinary.
 Without them they are saved in `.data/uploads` (back it up; it will not persist on serverless hosting).
 
+## Tests and database changes
+
+    npm test          # needs Node 22.18 or newer
+    npm run typecheck
+
+Database upgrades live in `lib/migrations.ts` and run automatically on first use. Add new ones at
+the end of the list. Back up the database before upgrading a live shop.
+
 ## Going live
 
 See [DEPLOY.md](DEPLOY.md).

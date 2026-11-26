@@ -1,12 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import type { Product, Settings } from "@/lib/types";
+import type { ProductCard, Settings } from "@/lib/types";
 
 type Cart = Record<string, number>; // slug -> quantity
 
 type StoreValue = {
-  products: Product[];
+  products: ProductCard[];
   settings: Settings;
   ready: boolean;
   cart: Cart;
@@ -30,7 +30,7 @@ function load<T>(key: string, fallback: T): T {
   }
 }
 
-type ProviderProps = { products: Product[]; settings: Settings; children: ReactNode };
+type ProviderProps = { products: ProductCard[]; settings: Settings; children: ReactNode };
 
 export function StoreProvider({ products, settings, children }: ProviderProps) {
   const [ready, setReady] = useState(false);
@@ -86,7 +86,7 @@ export function useStore() {
   return value;
 }
 
-export function cartLines(cart: Cart, products: Product[]) {
+export function cartLines(cart: Cart, products: ProductCard[]) {
   return Object.entries(cart).flatMap(([slug, qty]) => {
     const product = products.find((p) => p.slug === slug);
     return product ? [{ product, qty }] : [];

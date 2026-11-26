@@ -3,11 +3,10 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { placeOrder } from "@/app/actions/order";
-import type { Product } from "@/lib/types";
+import type { ProductCard } from "@/lib/types";
 import { taka, waLink } from "@/lib/utils";
-import { useStore } from "./Store";
 
-type Line = { product: Product; qty: number };
+type Line = { product: Pick<ProductCard, "slug" | "name" | "price" | "physical">; qty: number };
 export type Placed = { id: number; url: string };
 
 export function OrderPlaced({ id, url }: Placed) {
@@ -26,8 +25,9 @@ export function OrderPlaced({ id, url }: Placed) {
   );
 }
 
-export default function CheckoutForm({ lines, onPlaced }: { lines: Line[]; onPlaced?: (order: Placed) => void }) {
-  const { settings } = useStore();
+type Props = { lines: Line[]; whatsapp: string; onPlaced?: (order: Placed) => void };
+
+export default function CheckoutForm({ lines, whatsapp, onPlaced }: Props) {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [placed, setPlaced] = useState<Placed | null>(null);
@@ -52,7 +52,7 @@ export default function CheckoutForm({ lines, onPlaced }: { lines: Line[]; onPla
         setError(result.error);
         return;
       }
-      const url = settings.whatsapp ? waLink(settings.whatsapp, result.message) : "";
+      const url = whatsapp ? waLink(whatsapp, result.message) : "";
       const order = { id: result.id, url };
       if (onPlaced) onPlaced(order);
       else setPlaced(order);

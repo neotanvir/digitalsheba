@@ -6,7 +6,7 @@ import CheckoutForm, { OrderPlaced, type Placed } from "./CheckoutForm";
 import { cartLines, useStore } from "./Store";
 
 export default function CartCheckout() {
-  const { products, cart, ready, clear } = useStore();
+  const { products, settings, cart, ready, clear } = useStore();
   const [placed, setPlaced] = useState<Placed | null>(null);
 
   if (placed) return <OrderPlaced {...placed} />;
@@ -23,6 +23,7 @@ export default function CartCheckout() {
   return (
     <CheckoutForm
       lines={lines}
+      whatsapp={settings.whatsapp}
       onPlaced={(order) => {
         setPlaced(order);
         clear();

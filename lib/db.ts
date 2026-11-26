@@ -1,11 +1,13 @@
 import "server-only";
 import { createClient, type Client, type Row } from "@libsql/client";
+import { randomUUID } from "node:crypto";
 import { mkdirSync } from "node:fs";
 import { cache } from "react";
 import { pages as seedPages } from "@/data/seed/pages";
 import { products as seedProducts } from "@/data/seed/products";
 import { settings as seedSettings } from "@/data/seed/site";
-import type { Courier, Media, Order, OrderItem, OrderStatus, Role, User, Pages, Product, Settings } from "./types";
+import { changeStatus, migrate, type Actor } from "./migrations";
+import type { Courier, Media, NewProduct, OrderEvent, Order, OrderItem, OrderStatus, Role, User, Pages, Product, Settings } from "./types";
 
 let ready: Promise<Client> | undefined;
 
@@ -18,40 +20,7 @@ async function open(): Promise<Client> {
   if (url.startsWith("file:.data/")) mkdirSync(".data", { recursive: true });
   const client = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
 
-  await client.batch(
-    [
-      "CREATE TABLE IF NOT EXISTS products (slug TEXT PRIMARY KEY, position INTEGER NOT NULL, data TEXT NOT NULL)",
-      "CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
-      `CREATE TABLE IF NOT EXISTS orders (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT NOT NULL,
-        email TEXT NOT NULL, phone TEXT NOT NULL, items TEXT NOT NULL, total INTEGER NOT NULL, status TEXT NOT NULL)`,
-    ],
-    "write",
-  );
-
-  await client.batch(
-    [
-      `CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, role TEXT NOT NULL,
-        password TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1, version INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL)`,
-      `CREATE TABLE IF NOT EXISTS media (
-        id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, source TEXT NOT NULL, name TEXT NOT NULL,
-        alt TEXT NOT NULL DEFAULT '', bytes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`,
-    ],
-    "write",
-  );
-
-  // Columns added after the first release.
-  const columns = (await client.execute("PRAGMA table_info(orders)")).rows.map((r) => String(r.name));
-  for (const column of ["address", "courier", "tracking"]) {
-    if (columns.includes(column)) continue;
-    try {
-      await client.execute(`ALTER TABLE orders ADD COLUMN ${column} TEXT NOT NULL DEFAULT ''`);
-    } catch (error) {
-      // Another server instance may have added it a moment earlier.
-      if (!String(error).includes("duplicate column")) throw error;
-    }
-  }
+  await migrate(client);
 
   // Seed once. The settings row marks that, so deleting every product does not bring samples back.
   const seeded = await client.execute("SELECT 1 FROM settings WHERE key = 'site'");
@@ -59,8 +28,8 @@ async function open(): Promise<Client> {
     await client.batch(
       [
         ...seedProducts.map((p, i) => ({
-          sql: "INSERT OR IGNORE INTO products (slug, position, data) VALUES (?, ?, ?)",
-          args: [p.slug, i, JSON.stringify(p)],
+          sql: "INSERT OR IGNORE INTO products (slug, position, data, id) VALUES (?, ?, ?, ?)",
+          args: [p.slug, i, JSON.stringify(p), randomUUID()],
         })),
         { sql: "INSERT OR IGNORE INTO settings VALUES ('pages', ?)", args: [JSON.stringify(seedPages)] },
         { sql: "INSERT OR IGNORE INTO settings VALUES ('site', ?)", args: [JSON.stringify(seedSettings)] },
@@ -97,8 +66,8 @@ export const saveSettings = (value: Settings) => writeSetting("site", value);
 export const savePages = (value: Pages) => writeSetting("pages", value);
 
 export const getAllProducts = cache(async (): Promise<Product[]> => {
-  const result = await (await db()).execute("SELECT data FROM products ORDER BY position, slug");
-  return result.rows.map((row) => JSON.parse(String(row.data)) as Product);
+  const result = await (await db()).execute("SELECT id, data FROM products ORDER BY position, slug");
+  return result.rows.map((row): Product => ({ ...(JSON.parse(String(row.data)) as NewProduct), id: String(row.id) }));
 });
 
 /** Products visible on the store. */
@@ -110,19 +79,18 @@ export async function getProduct(slug: string) {
   return (await getProducts()).find((p) => p.slug === slug);
 }
 
-export async function insertProduct(product: Product) {
+export async function insertProduct(product: NewProduct) {
   // New products go to the top of the store.
   await (await db()).execute({
-    sql: "INSERT INTO products (slug, position, data) VALUES (?, (SELECT COALESCE(MIN(position), 0) - 1 FROM products), ?)",
-    args: [product.slug, JSON.stringify(product)],
+    sql: "INSERT INTO products (slug, position, data, id) VALUES (?, (SELECT COALESCE(MIN(position), 0) - 1 FROM products), ?, ?)",
+    args: [product.slug, JSON.stringify(product), randomUUID()],
   });
 }
 
-export async function updateProduct(product: Product) {
-  await (await db()).execute({
-    sql: "UPDATE products SET data = ? WHERE slug = ?",
-    args: [JSON.stringify(product), product.slug],
-  });
+export async function updateProduct(product: NewProduct & { id?: string }) {
+  // The id has its own column and never changes.
+  const { id: _, ...data } = product;
+  await (await db()).execute({ sql: "UPDATE products SET data = ? WHERE slug = ?", args: [JSON.stringify(data), data.slug] });
 }
 
 export async function deleteProduct(slug: string) {
@@ -164,8 +132,23 @@ export async function orderStats() {
   ) as Partial<Record<OrderStatus, { count: number; total: number }>>;
 }
 
-export async function setOrderStatus(id: number, status: OrderStatus) {
-  await (await db()).execute({ sql: "UPDATE orders SET status = ? WHERE id = ?", args: [status, id] });
+export async function setOrderStatus(id: number, status: OrderStatus, actor: Actor) {
+  await changeStatus(await db(), id, status, actor);
+}
+
+export async function orderEvents(orderIds: number[]): Promise<OrderEvent[]> {
+  if (orderIds.length === 0) return [];
+  const result = await (await db()).execute({
+    sql: `SELECT * FROM order_events WHERE order_id IN (${orderIds.map(() => "?").join(",")}) ORDER BY id DESC`,
+    args: orderIds,
+  });
+  return result.rows.map((r) => ({
+    orderId: Number(r.order_id),
+    createdAt: String(r.created_at),
+    actorName: String(r.actor_name),
+    from: String(r.from_status) as OrderStatus,
+    to: String(r.to_status) as OrderStatus,
+  }));
 }
 
 export async function setShipping(id: number, courier: string, tracking: string) {

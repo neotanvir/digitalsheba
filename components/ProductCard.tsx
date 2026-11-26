@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { discount, type Product } from "@/lib/types";
+import { discount, type ProductCard as Card } from "@/lib/types";
 import { taka } from "@/lib/utils";
 import Cover from "./Cover";
 import { useStore } from "./Store";
 
-export default function ProductCard({ product }: { product: Product }) {
+export default function ProductCard({ product }: { product: Card }) {
   const { settings, add, wishlist, toggleWish } = useStore();
   const wished = wishlist.includes(product.slug);
   const href = `/step/${product.slug}`;
